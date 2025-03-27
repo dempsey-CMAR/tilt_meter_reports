@@ -1,4 +1,4 @@
-# DATE: 2025-03-17
+# DATE: 2025-03-26
 # NAME:
 # tilt VERSION: 0.0.1
 # NOTES:
@@ -19,11 +19,11 @@
 # SECTION 6: Export Data
 # export compiled data as an csv file in the county/new folder
 
-library(data.table)
+#library(data.table)
 library(dplyr)
 library(leaflet)
 library(lubridate)
-library(sensorstrings)
+library(sensorstrings) # for location checks
 library(tilt)
 
 # SECTION 1: **Generate File Path** -------------------------------------------------------------
@@ -33,13 +33,9 @@ depl_date <- "2024-09-19"
 
 path <- tilt_import_path(depl_station, depl_date)
 
+# use tilt metadata because it has deployment and retrieval coords
 depl_info <- tilt_read_tracking() %>%
   dplyr::filter(station == depl_station, deployment_date == as_date(depl_date))
-
-# depl_id <- depl_info$deployment_id
-# county <- depl_info$county
-# waterbody <- depl_info$waterbody
-# station <- depl_station
 
 # SECTION 2: Compile & View -----------------------------------------------------------------
 
@@ -52,7 +48,7 @@ dat_raw <- tilt_read_data(path, files)
 # this might take a few minutes to plot
 dat_raw %>%
   tilt_pivot_longer() %>%
-  tilt_plot_ts()
+  tilt_plot_ts(scales = "free")
 
 # SECTION 3: Check Station Location ---------------------------------------
 
@@ -64,7 +60,6 @@ st_location <- data.frame(
   retrieval_longitude = depl_info$retrieval_longitude
 )
 
-#ss_check_station_radius(st_location) # checks against water quality stations
 ss_check_station_in_ocean(st_location) # slow because reads in shape file
 ss_check_station_drift(st_location, max_drift = 0)
 
@@ -112,11 +107,11 @@ tilt_plot_ts(dat, geom = "line", n_col = 1, scales = "free")
 
 dat <- dat %>%
   mutate(
-    deployment_id = depl_info$depl_id,
+    deployment_id = depl_info$deployment_id,
     county = depl_info$county,
     waterbody = depl_info$waterbody,
-    station = depl_info$depl_station,
-  #  bin_height_above_sea_floor_m =
+    station = depl_info$station,
+    bin_height_above_sea_floor_m = depl_info$sensor_height_above_sea_floor_m
   ) %>%
   select(
     deployment_id, county, waterbody, station, timestamp_utc,

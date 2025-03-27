@@ -2,3 +2,12 @@
 .Rhistory
 .RData
 .Ruserdata
+
+archive/
+drafts/
+qc_reports/
+R/
+figs/
+report_elements/
+data/
+*.docx

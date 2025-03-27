@@ -24,7 +24,7 @@ report <- here("3_tilt_meter_report_template.Rmd")
 
 # SECTION 1: SET UP ---------------------------------------------
 
-county <- "antigonish"
+county <- "halifax"
 
 depls <- list.files(
   paste0("R:/data_branches/current/tilt_meter/processed_data/qc_data/", county),
@@ -32,15 +32,22 @@ depls <- list.files(
   full.names = FALSE
 ) %>%
   tilt_extract_deployment_info2()
-depls <- depls$deployment_id
+#depl_id <- depls$deployment_id
+
+file_name <- paste(
+  depls$deployment_id,
+  gsub(pattern = " ", "_", depls$station),
+  depls$depl_date,
+  "Current_Report.docx", sep = "_"
+)
 
 # SECTION 2: GENERATE REPORTS --------------------------------------------------------
 
-sapply(depls, function(x) {
+sapply(depls$deployment_id, function(x) {
 
   rmarkdown::render(
     input = report,
-    output_file = paste0(x, "_current_tilt_meter_report.docx"),
+    output_file = file_name,
     params = list(
       depl_id = x,
       doc_hist = filter(doc_hist, Depl_ID == x))

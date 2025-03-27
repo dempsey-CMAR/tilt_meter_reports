@@ -51,7 +51,7 @@ dt_options2 <- list(
 )
 
 # ADCP TRACKING
-adcp_tracking <- adcp_read_tracking() %>% 
+adcp_tracking <- adcp::adcp_read_tracking() %>% 
   filter(str_detect(depl_id, "TILT"))
 
 # extract deployment info from the file name
@@ -109,6 +109,7 @@ depl_dat %>%
   mutate(sea_water_speed_m_s = sea_water_speed_cm_s / 100) %>% 
   select(
     deployment_id, county, waterbody, station, timestamp_utc, 
+    bin_height_above_sea_floor_m,
     sea_water_speed_m_s,
     sea_water_to_direction_degree, 
     grossrange_flag_sea_water_speed_m_s = grossrange_flag_sea_water_speed_cm_s,
