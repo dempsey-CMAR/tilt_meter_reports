@@ -11,7 +11,10 @@ bibliography: format/refs.bib
 citeproc: true
 csl: format/apa.csl
 params: 
-  depl_id: "AT006-TILT"
+  depl_id: "PC005-TILT"
+  doc_version: doc_version
+  doc_date: doc_date
+  doc_notes: doc_notes
 editor_options: 
   chunk_output_type: console
 ---
@@ -29,7 +32,6 @@ knitr::opts_chunk$set(
 library(adcp)
 library(data.table)
 library(knitr)
-
 library(canadianmaps)
 library(lubridate)
 library(ggplot2)
@@ -46,8 +48,6 @@ library(viridis)
 theme_set(theme_light())
 
 param_depl_id <- params$depl_id
-#doc_hist <- params$doc_hist
-#param_depl_id <- "AT006-TILT"
 
 depl_info <- tilt_read_tracking() %>% 
   filter(deployment_id == param_depl_id)
@@ -125,15 +125,14 @@ crs <- 4326
 #set par(leading: 0.75em)
 ```
 
-
-
 ```{r, message=FALSE, warning=FALSE}
 #path to deployment data on R Drive
 path_r <- file.path(
   "R:/data_branches/current/tilt_meter/processed_data/qc_data", tolower(county)
   )
 
-file <- list.files(path_r, full.names = TRUE)
+file <- list.files(path_r, full.names = TRUE, pattern = depl_id) 
+  
 
 if (depl_id == "HL012-TILT") {
   speed_flag_to_keep <- 2
@@ -227,34 +226,33 @@ ggplot() +
 #| dpi: 400
 #| strip.white: true
 
-# 
-# k <- k + 1
-# 
-# # station coordinates
-# station_sf <- st_as_sf(
-#   depl_info, 
-#   coords = c("deployment_longitude", "deployment_latitude"), crs = crs, 
-#   agr = "constant"
-# )
-# 
-# # zoom in area where station is located
-# ns_crop <- ns %>%
-#   st_crop(st_buffer(station_sf, dist = 2500))
-# 
-# ggplot() +
-#   geom_sf(data = ns_crop) +
-#   geom_sf(data = station_sf, colour = "#4C1D4BFF", size = 2) +
-#   coord_sf(expand = FALSE) +
-#   annotation_scale(location = "br") +
-#   annotation_north_arrow(
-#     location = "tl", which_north = "true",
-#     height = unit(1, "cm"),
-#     width = unit(1, "cm")
-#   ) +
-#   theme_map() +
-#   theme(
-#     panel.border = element_rect(colour = "black", fill = NA, linewidth = 1)
-#   )
+k <- k + 1
+
+# station coordinates
+station_sf <- st_as_sf(
+  depl_info,
+  coords = c("deployment_longitude", "deployment_latitude"), crs = crs,
+  agr = "constant"
+)
+
+# zoom in area where station is located
+ns_crop <- ns %>%
+  st_crop(st_buffer(station_sf, dist = 2500))
+
+ggplot() +
+  geom_sf(data = ns_crop) +
+  geom_sf(data = station_sf, colour = "#4C1D4BFF", size = 2) +
+  coord_sf(expand = FALSE) +
+  annotation_scale(location = "br") +
+  annotation_north_arrow(
+    location = "tl", which_north = "true",
+    height = unit(1, "cm"),
+    width = unit(1, "cm")
+  ) +
+  theme_map() +
+  theme(
+    panel.border = element_rect(colour = "black", fill = NA, linewidth = 1)
+)
 
 ```
 `r cat('\n')`
@@ -286,7 +284,9 @@ Current speed and direction figures are presented below. The tilt meters also me
 
 An automated “Gross Range” test was applied to the tilt meter data to identify observations outside of the reliable measurement range of the sensors [@RN31727]. For consistency with the CMAR Water Quality and Wave datasets, each data point was assigned a flag of “Pass”, “Fail”, or “Suspect/Of Interest”[^1] [@RN25922]. 
 
-Observations within the reliable measurement range were flagged as "Pass", and are shown in the figures below. Observations flagged as “Fail” were outside the measurement range, and not shown in the figures. Speed observations greater than the reliable measurement range but less than the absolute measurement range of the sensor were flagged as “Suspect/Of Interest”. Most of these temperature observations are shown in the figures. Direction observations corresponding to a water speed ≤ 5 cm/s were flagged as “Suspect/Of Interest” [@RN31936; @RN31948], and are not shown in the figures. 
+Observations within the reliable measurement range were flagged as "Pass", and are shown in the figures below. Observations flagged as “Fail” were outside the measurement range, and not shown in the figures. Speed observations greater than the reliable measurement range but less than the absolute measurement range of the sensor were flagged as “Suspect/Of Interest”. Most of these speed observations are shown in the figures. Direction observations corresponding to a water speed ≤ 5 cm/s were flagged as “Suspect/Of Interest” [@RN31936; @RN31948], and are not shown in the figures. 
+
+Removing flagged observations can result in patchy time series, especially for current direction data. The full `r station` Station tilt meter data, including Quality Control flags, can be downloaded from the [Nova Scotia Open Data Portal](https://data.novascotia.ca/browse?q=coastal+monitoring+program&sortBy=relevance&pageSize=20&limitTo=datasets&tags=current+data&page=1). 
 
 
 [^1]: The "Not Evaluated" flag level is not applicable for the Gross Range test.
@@ -294,54 +294,41 @@ Observations within the reliable measurement range were flagged as "Pass", and a
 \newpage
 # `r station` Current Data
 
-
-
 **Table 1:** `r depl_id` deployment details.
+
+```{=typst}
+#set align(center)
+#show table.cell.where(y: 0): set text(weight: "regular")
+#show table.cell.where(x: 0): set text(weight: "bold")
+```
 
 ```{r}
 #| label: depl-table
 #| results: asis
 
-# depl_table <- depl_info %>% 
-#   tilt_write_report_table() %>% 
-#   tilt_format_report_table() 
+depl_table <- depl_info %>%
+  tilt_write_report_table() %>%
+  tilt_format_report_table()
 
-depl_table <- depl_info %>% 
-  tilt_write_report_table() %>% 
-  t() %>% 
-  data.frame()
+cat(
+  "```{=typst}\n#table(columns: (5.7cm, 5cm), align: left, ",
+  depl_table, 
+  ")\n ```"
+)
 
-#depl_table <- bind_rows(depl_table[1,], colnames(depl_table))
-
- depl_table$V2 <- rownames(depl_table) 
- depl_table <- depl_table %>% 
-   dplyr::select(col1 = 2, col2 = 1) %>% 
-   mutate(
-      across(.cols = c(1:2), .fns = ~as.character(.x)),
-      across(.cols = c(1:2), .fns = ~paste0("[", .x, "],"))
-   ) %>% 
-   t() 
-
- # rownames(depl_table) <- NULL
-
- cat(
-    "```{=typst}\n #table(columns: (5cm, 2.5cm), 
-    align: left, ",
-    depl_table, 
-    ")\n```"
-  )
-  
 ```
 
-`r knitr::knit_exit()`
-
-
+```{=typst}
+#set align(left)
+```
 
 ## Current Variables
 
 ### Current Time Series
-```{r, fig.height=6.5}
+```{r}
+#| fig.height: 6.5
 #| warning: false
+
 k <- k + 1
 
 dat %>% 
@@ -395,6 +382,7 @@ adcp_plot_speed_hist(ints_curr, bar_cols = colors_curr)
 ```
 **Figure `r k`:** Current speed distribution. The number of observations in each interval is noted above the bar.
 
+
 \newpage
 ## Temperature Time Series
 
@@ -419,11 +407,44 @@ CMAR aims to prioritize data collection and processing efforts that best serve c
 
 # Document History
 
-```{r, doc-history}
-doc_hist %>%
-  select(-contains("Depl_ID")) %>%
-  tilt_format_report_table(transpose = FALSE)
+```{=typst}
+#set align(center)
+#show table.cell.where(x: 0): set text(weight: "regular")
+#show table.cell.where(y: 0): set text(weight: "bold")
 ```
+
+
+```{r}
+#| label: doc-history
+#| results: asis
+
+hist <- data.frame(
+  Version = params$doc_version,
+  Date = params$doc_date,
+  Amendments = params$doc_notes
+) %>% 
+  mutate(
+    Date = format(Date),
+    across(.cols = c(1:3), .fns = ~as.character(.x)),
+    across(.cols = c(1:3), .fns = ~paste0("[", .x, "],"))
+  ) %>% 
+  t()
+
+cat(
+  "```{=typst}\n #table(columns: (2.4cm, 2.4cm, 12cm), 
+    align: (center + horizon, center + horizon, left + horizon),
+    table.header[Version][Date][Amendments], ", hist, ")\n```"
+)
+
+cat("\n")
+
+```
+
+
+```{=typst}
+#set align(left)
+```
+
 
 # References
 
