@@ -6,7 +6,7 @@ library(tilt)
 path <- file.path("R:/data_branches/current/tilt_meter/processed_data/deployment_data")
 #############################################
 
-county <- "Halifax"
+county <- "Pictou"
 
 depls <- list.files(
   paste0(path, "/", tolower(county)),
