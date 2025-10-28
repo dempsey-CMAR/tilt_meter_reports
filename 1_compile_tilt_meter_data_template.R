@@ -1,6 +1,6 @@
-# DATE: 2025-03-26
-# NAME:
-# tilt VERSION: 0.0.1
+# DATE: 2025-10-24
+# NAME: DD
+# tilt VERSION: 0.0.3
 # NOTES:
 
 # SECTION 1: Generate File Path
@@ -62,18 +62,7 @@ st_location <- data.frame(
 
 ss_check_station_in_ocean(st_location) # slow because reads in shape file
 ss_check_station_drift(st_location, max_drift = 0)
-
-leaflet(st_location) %>%
-  addProviderTiles(providers$CartoDB.Positron) %>%
-  addCircleMarkers(
-    data = st_location,
-    lng = ~longitude, lat = ~latitude, label = ~station,
-    weight = 1, fillOpacity = 0.75, radius = 5
-  ) %>%
-  addScaleBar(
-    position = "bottomleft",
-    options = scaleBarOptions(imperial = FALSE)
-  )
+ss_leaflet_station_map(st_location)
 
 
 # SECTION 4: Identify Trim Dates --------------------------------------------------------------
