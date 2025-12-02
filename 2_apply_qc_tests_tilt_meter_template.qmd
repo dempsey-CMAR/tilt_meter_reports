@@ -68,10 +68,10 @@ depl_date <- depl_tracking$deployment_date
 sensor_model <- depl_tracking$sensor_model
 
 # path to data export
-path_export_csv <- file.path(
-  "R:/data_branches/current/processed_data/deployment_data", tolower(county), "new")
-path_export_rds <- file.path(
-  "R:/data_branches/current/tilt_meter/processed_data/qc_data", tolower(county))
+path_export <- file.path(
+  "R:/data_branches/current/processed_data/deployment_data", tolower(county))
+# path_export_rds <- file.path(
+#   "R:/data_branches/current/tilt_meter/processed_data/qc_data", tolower(county))
 
 file_name <- str_replace_all(
   paste0(
@@ -82,8 +82,10 @@ file_name <- str_replace_all(
 ```
 
 ```{r, format-data, message=FALSE}
+
 depl_dat <- readRDS(depl_file) %>% 
-  tilt_test_grossrange(sensor_type = sensor_model) 
+  tilt_test_grossrange(sensor_type = sensor_model) %>% 
+  tilt_assign_max_flag() # to match adcp file output
 
 # summarise flags
 qc_summary <-  depl_dat %>% 
@@ -98,25 +100,27 @@ qc_summary <-  depl_dat %>%
   select(deployment_id, county, station, deployment_date, everything()) %>% 
   arrange(qc_test, variable)
 
-qc_tests <- "grossrange"
+qc_tests <- c("grossrange", "qc")
 
 #################################################################
 #### EXPORT ####################################################
 
-saveRDS(depl_dat, paste0(path_export_rds, "/", file_name, ".rds"))
-
 depl_dat %>% 
   mutate(sea_water_speed_m_s = sea_water_speed_cm_s / 100) %>% 
-  select(
-    deployment_id, county, waterbody, station, timestamp_utc, 
-    bin_height_above_sea_floor_m,
-    sea_water_speed_m_s,
-    sea_water_to_direction_degree, 
-    grossrange_flag_sea_water_speed_m_s = grossrange_flag_sea_water_speed_cm_s,
-    grossrange_flag_sea_water_to_direction_degree
-  ) %>% 
-  qaqcmar:::qc_assign_flag_labels() %>% 
-  fwrite(paste0(path_export_csv, "/", file_name, ".csv"))
+  saveRDS(paste0(path_export, "/", file_name, ".rds"))
+
+# depl_dat %>% 
+#   mutate(sea_water_speed_m_s = sea_water_speed_cm_s / 100) %>% 
+#   select(
+#     deployment_id, county, waterbody, station, timestamp_utc, 
+#     bin_height_above_sea_floor_m,
+#     sea_water_speed_m_s,
+#     sea_water_to_direction_degree, 
+#     grossrange_flag_sea_water_speed_m_s = grossrange_flag_sea_water_speed_cm_s,
+#     grossrange_flag_sea_water_to_direction_degree
+#   ) %>% 
+#   qaqcmar:::qc_assign_flag_labels() %>% 
+#   fwrite(paste0(path_export_csv, "/", file_name, ".csv"))
 
 fwrite(
   qc_summary,
@@ -173,12 +177,18 @@ for(i in seq_along(vars)){
       size_i <- 0.25
     } else size_i <- 0.5
     
+    if(test_j == "qc") {
+      cat('\n### summary flags \n')
+    } else cat('\n###', test_j, '\n')
+    
+   # cat('\n')
+    
     p <- tilt_plot_flags(
       dat_j, 
       point_size = size_i,
       qc_tests = test_j, 
       flag_title = FALSE
-      )
+    )
     
     subchunkify(p[[1]], fig_height = h, fig_width = 8.5)
     
