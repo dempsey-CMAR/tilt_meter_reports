@@ -11,7 +11,7 @@ bibliography: format/refs.bib
 citeproc: true
 csl: format/apa.csl
 params: 
-  depl_id: "PC005-TILT"
+  depl_id: depl_id
   doc_version: doc_version
   doc_date: doc_date
   doc_notes: doc_notes
@@ -48,6 +48,7 @@ library(viridis)
 theme_set(theme_light())
 
 param_depl_id <- params$depl_id
+doc_version <- params$doc_version
 
 depl_info <- tilt_read_tracking() %>% 
   filter(deployment_id == param_depl_id)
@@ -100,7 +101,7 @@ crs <- 4326
   
     #table(columns: (55pt, 4.3cm, 4.3cm, 4.3cm, 7cm), align: left,
       table.header[ ][Prepared By][Date][Version][Contact],
-      [], [Danielle Dempsey], [`r format(Sys.Date(), "%B %Y")`], [`r version[length(version)]`], [P: 1-902-442-4660],
+      [], [Danielle Dempsey], [`r format(Sys.Date(), "%B %Y")`], [`r doc_version[length(doc_version)]`], [P: 1-902-442-4660],
       [], [Anne McKee], [], [], [E: info\@cmar.ca],
       [], [Kiersten Watson], [], [], [W: www.cmar.ca],
       [], [], []
