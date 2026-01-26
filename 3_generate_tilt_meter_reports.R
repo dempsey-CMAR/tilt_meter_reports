@@ -14,13 +14,15 @@ library(tilt)
 
 # SECTION 1: SET UP ---------------------------------------------
 
-county <- "pictou"
+county <- "antigonish"
 
 depls <- list.files(
   paste0("R:/data_branches/current/tilt_meter/processed_data/qc_data/", county),
   pattern = ".rds", full.names = FALSE
 ) %>%
   tilt_extract_deployment_info2()
+
+#depls <- depls[2, ]
 
 file_name <- paste(
   depls$deployment_id,

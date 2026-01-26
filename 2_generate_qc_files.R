@@ -6,12 +6,14 @@ library(tilt)
 path <- file.path("R:/data_branches/current/tilt_meter/processed_data/deployment_data")
 #############################################
 
-county <- "Pictou"
+county <- "Antigonish"
 
 depls <- list.files(
   paste0(path, "/", tolower(county)),
   pattern = ".rds", full.names = TRUE
 )
+
+#depls <- depls[2]
 
 # export html file for each county showing the flagged observations
 sapply(depls, function(x) {
