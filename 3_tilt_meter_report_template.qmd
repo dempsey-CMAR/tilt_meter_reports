@@ -129,8 +129,8 @@ crs <- 4326
 ```{r, message=FALSE, warning=FALSE}
 #path to deployment data on R Drive
 path_r <- file.path(
-  "R:/data_branches/current/tilt_meter/processed_data/qc_data", tolower(county)
-  )
+  "R:/data_branches/current/processed_data/deployment_data/", tolower(county)
+)
 
 file <- list.files(path_r, full.names = TRUE, pattern = depl_id) 
   

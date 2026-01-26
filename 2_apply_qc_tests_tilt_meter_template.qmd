@@ -67,11 +67,10 @@ station <- depl_tracking$station
 depl_date <- depl_tracking$deployment_date
 sensor_model <- depl_tracking$sensor_model
 
-# path to data export
-# path_export <- file.path(
-#   "R:/data_branches/current/processed_data/deployment_data", tolower(county))
-path_export_rds <- file.path(
-  "R:/data_branches/current/tilt_meter/processed_data/qc_data", tolower(county))
+# path to data export - export to << current >> data folder NOT tilt folder
+# so will be assembled with the other current data
+path_export <- file.path(
+  "R:/data_branches/current/processed_data/deployment_data", tolower(county))
 
 file_name <- str_replace_all(
   paste0(
@@ -86,7 +85,7 @@ file_name <- str_replace_all(
 depl_dat <- readRDS(depl_file) %>% 
   tilt_test_grossrange(sensor_type = sensor_model) %>% 
   tilt_assign_max_flag() # to match adcp file output
-
+  
 # summarise flags
 qc_summary <-  depl_dat %>% 
   tilt_pivot_flags_longer() %>% 
@@ -106,25 +105,17 @@ qc_tests <- c("grossrange", "qc")
 #### EXPORT ####################################################
 
 depl_dat %>% 
-  mutate(sea_water_speed_m_s = sea_water_speed_cm_s / 100) %>% 
-  saveRDS(paste0(path_export_rds, "/", file_name, ".rds"))
+  mutate(
+    sea_water_speed_m_s = sea_water_speed_cm_s / 100,
+    grossrange_flag_sea_water_speed_m_s = grossrange_flag_sea_water_speed_cm_s,
+    qc_flag_sea_water_speed_m_s = qc_flag_sea_water_speed_cm_s
+  ) %>% 
+  saveRDS(paste0(path_export, "/", file_name, ".rds"))
 
-# depl_dat %>% 
-#   mutate(sea_water_speed_m_s = sea_water_speed_cm_s / 100) %>% 
-#   select(
-#     deployment_id, county, waterbody, station, timestamp_utc, 
-#     bin_height_above_sea_floor_m,
-#     sea_water_speed_m_s,
-#     sea_water_to_direction_degree, 
-#     grossrange_flag_sea_water_speed_m_s = grossrange_flag_sea_water_speed_cm_s,
-#     grossrange_flag_sea_water_to_direction_degree
-#   ) %>% 
-#   qaqcmar:::qc_assign_flag_labels() %>% 
-#   fwrite(paste0(path_export_csv, "/", file_name, ".csv"))
-
+# flag summary
 fwrite(
   qc_summary,
-  "R:/data_branches/current/tilt_meter/processed_data/qc_data/qc_flag_summary.csv",  
+  "R:/data_branches/current/tilt_meter/processed_data/qc_flag_summary.csv",  
   append = TRUE
 )
 
