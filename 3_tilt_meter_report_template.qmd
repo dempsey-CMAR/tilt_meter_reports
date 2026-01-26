@@ -7,7 +7,7 @@ format:
     fig-format: png
 echo: false
 dpi: 600
-bibliography: format/refs.bib
+bibliography: format/tilt_refs.bib
 citeproc: true
 csl: format/apa.csl
 params: 
@@ -134,7 +134,6 @@ path_r <- file.path(
 
 file <- list.files(path_r, full.names = TRUE, pattern = depl_id) 
   
-
 if (depl_id == "HL012-TILT") {
   speed_flag_to_keep <- 2
 } else speed_flag_to_keep <- 3
@@ -150,6 +149,12 @@ dat <- readRDS(file) %>%
         (variable == "temperature_degree_c" &
       grossrange_flag_value < 4)
   )
+
+dat_wide <- dat %>% 
+  pivot_wider(names_from = "variable", values_from = "value") %>% 
+  adcp_label_direction(n_petals = 16) %>% 
+  adcp_label_speed(n_ints = 12) # same intervals for ALL bins
+
 ```
 
 ```{r, warning=FALSE}
@@ -214,8 +219,6 @@ ggplot() +
 ```
 `r cat('\n')`
 **Figure `r k`:** `r county` County (green).
-
-
 
 ```{r}
 #| label: station-map
@@ -353,23 +356,19 @@ cat('\n')
 
 k <- k + 1
 
-dat_wide <- dat %>% 
-  pivot_wider(names_from = "variable", values_from = "value")
 
-n_ints <- 12
-colors_curr <- viridis(n_ints, option = "F", direction = -1)
-ints_curr <- adcp_count_obs(dat_wide, sea_water_speed_cm_s)
+# n_ints <- 12
+# colors_curr <- viridis(n_ints, option = "F", direction = -1)
+# ints_curr <- adcp_count_obs(dat_wide, sea_water_speed_cm_s)
+# 
+# breaks_curr <- c(ints_curr$lower, max(ints_curr$upper)) # NOT a mistake that using max(upper)
+# dir_label_curr <- round(max(ints_curr$prop))
 
-breaks_curr <- c(ints_curr$lower, max(ints_curr$upper)) # NOT a mistake that using max(upper)
-dir_label_curr <- round(max(ints_curr$prop))
-
-p_curr <- adcp_plot_current_rose(
-  dat_wide, 
-  breaks = breaks_curr, 
-  speed_column = sea_water_speed_cm_s,
-  direction_column = sea_water_to_direction_degree,
-  speed_colors = colors_curr
-)
+p_curr <- dat_wide %>% 
+  filter(
+    !is.na(sea_water_speed_cm_s), !is.na(sea_water_to_direction_degree)
+  ) %>% 
+  adcp_plot_current_rose()
 
 p_curr
 ```
@@ -379,7 +378,9 @@ p_curr
 ```{r, fig.height=3.25}
 k <- k + 1
 
-adcp_plot_speed_hist(ints_curr, bar_cols = colors_curr)
+dat_wide %>% 
+  filter(!is.na(sea_water_speed_cm_s)) %>% 
+  adcp_plot_speed_hist()
 ```
 **Figure `r k`:** Current speed distribution. The number of observations in each interval is noted above the bar.
 
