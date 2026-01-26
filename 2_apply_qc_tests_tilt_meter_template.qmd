@@ -68,10 +68,10 @@ depl_date <- depl_tracking$deployment_date
 sensor_model <- depl_tracking$sensor_model
 
 # path to data export
-path_export <- file.path(
-  "R:/data_branches/current/processed_data/deployment_data", tolower(county))
-# path_export_rds <- file.path(
-#   "R:/data_branches/current/tilt_meter/processed_data/qc_data", tolower(county))
+# path_export <- file.path(
+#   "R:/data_branches/current/processed_data/deployment_data", tolower(county))
+path_export_rds <- file.path(
+  "R:/data_branches/current/tilt_meter/processed_data/qc_data", tolower(county))
 
 file_name <- str_replace_all(
   paste0(
@@ -107,7 +107,7 @@ qc_tests <- c("grossrange", "qc")
 
 depl_dat %>% 
   mutate(sea_water_speed_m_s = sea_water_speed_cm_s / 100) %>% 
-  saveRDS(paste0(path_export, "/", file_name, ".rds"))
+  saveRDS(paste0(path_export_rds, "/", file_name, ".rds"))
 
 # depl_dat %>% 
 #   mutate(sea_water_speed_m_s = sea_water_speed_cm_s / 100) %>% 
