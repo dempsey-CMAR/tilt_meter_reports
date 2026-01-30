@@ -1,19 +1,19 @@
+# January 30, 2026
+
 library(here)
 library(quarto)
 library(tilt)
 
 ################ update this ################
-path <- file.path("R:/data_branches/current/tilt_meter/processed_data/deployment_data")
-#############################################
+county <- "Pictou"
+############################################
 
-county <- "Antigonish"
+path <- file.path("R:/data_branches/current/tilt_meter/processed_data/deployment_data")
 
 depls <- list.files(
-  paste0(path, "/", tolower(county)),
+  paste0(path, "/", tolower(county), "/new"),
   pattern = ".rds", full.names = TRUE
 )
-
-#depls <- depls[2]
 
 # export html file for each county showing the flagged observations
 sapply(depls, function(x) {
