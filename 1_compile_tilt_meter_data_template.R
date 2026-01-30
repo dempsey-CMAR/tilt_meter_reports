@@ -21,7 +21,6 @@
 
 #library(data.table)
 library(dplyr)
-library(leaflet)
 library(lubridate)
 library(sensorstrings) # for location checks
 library(tilt)
